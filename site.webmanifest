@@ -1,0 +1,17 @@
+{
+  "name": "Pratyush Roshan Mallik — ML & CFD, IIT Delhi",
+  "short_name": "P. R. Mallik",
+  "description": "M.Tech student in Engineering Analysis and Design at IIT Delhi. Machine learning and computational fluid dynamics.",
+  "start_url": ".",
+  "display": "browser",
+  "background_color": "#f5f2ea",
+  "theme_color": "#f5f2ea",
+  "icons": [
+    {
+      "src": "images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
