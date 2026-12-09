@@ -65,19 +65,62 @@
   }
 
   var navLinks = navEl ? Array.prototype.slice.call(navEl.querySelectorAll('a[href^="#"]')) : [];
+  var cadLinks = Array.prototype.slice.call(document.querySelectorAll('.cad-zones a[data-target]'));
+  var cadLeftEl = document.querySelector('.cad-rail.is-left');
+  var cadRightEl = document.querySelector('.cad-rail.is-right');
+  var cadDepthBar = document.getElementById('cad-depth-bar');
+  var cadDepthVal = document.getElementById('cad-depth-val');
+  var cadSecVal = document.getElementById('cad-sec-val');
+  var heroSectionEl = document.getElementById('hero');
+  var bottomFlowEl = document.querySelector('.bottom-flow-wrap');
   var targets = navLinks.map(function (a) {
     var id = a.getAttribute('href').slice(1);
     return { id: id, el: document.getElementById(id), top: 0 };
   }).filter(function (x) { return x.el; });
 
-  var scrollMax = 1;
+  var scrollMax = 1, cadStart = 600, cadEnd = 99999, cadHalfH = 102, lastPct = -1, lastCadY = '';
+  var pinnedNavId = null;
   function measureTargets() {
     var y = window.pageYOffset || root.scrollTop || 0;
     scrollMax = Math.max(1, root.scrollHeight - window.innerHeight);
     for (var i = 0; i < targets.length; i++) {
       targets[i].top = targets[i].el.getBoundingClientRect().top + y;
     }
+    if (heroSectionEl) {
+      var hr = heroSectionEl.getBoundingClientRect();
+      cadStart = hr.bottom + y;
+    }
+    if (bottomFlowEl) {
+      cadEnd = bottomFlowEl.getBoundingClientRect().top + y;
+    }
+    var lh = cadLeftEl ? cadLeftEl.offsetHeight : 0;
+    var rh = cadRightEl ? cadRightEl.offsetHeight : 0;
+    if (lh || rh) cadHalfH = Math.max(lh, rh) * 0.5;
   }
+
+  function clearPinnedNav() {
+    if (pinnedNavId) {
+      pinnedNavId = null;
+      updateChrome();
+    }
+  }
+  window.addEventListener('wheel', clearPinnedNav, { passive: true });
+  window.addEventListener('touchstart', clearPinnedNav, { passive: true });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'PageDown' ||
+        e.key === 'PageUp' || e.key === 'Home' || e.key === 'End' || e.key === ' ') {
+      clearPinnedNav();
+    }
+  }, { passive: true });
+
+  var allSectionLinks = navLinks.concat(cadLinks);
+  allSectionLinks.forEach(function (a) {
+    a.addEventListener('click', function () {
+      var id = a.dataset.target || (a.getAttribute('href') || '').slice(1);
+      pinnedNavId = id || null;
+      updateChrome();
+    });
+  });
 
   var scrollTick = false;
   function updateChrome() {
@@ -85,16 +128,44 @@
     var y = window.pageYOffset || root.scrollTop || 0;
     var p = Math.min(1, Math.max(0, y / scrollMax));
     if (railBar) railBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    if (cadDepthBar) cadDepthBar.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+    if (cadDepthVal) {
+      var pct = Math.round(p * 100);
+      if (pct !== lastPct) {
+        lastPct = pct;
+        cadDepthVal.textContent = (pct < 10 ? '00' : pct < 100 ? '0' : '') + pct + '%';
+      }
+    }
+
+    var vh = window.innerHeight || 900;
+    var footerScreenY = cadEnd - y;
+    var maxCadTop = footerScreenY - cadHalfH - 28;
+    var cadTopPx = Math.round(Math.min(vh * 0.52, maxCadTop));
+    var cadYStr = cadTopPx + 'px';
+    if (cadYStr !== lastCadY) {
+      lastCadY = cadYStr;
+      root.style.setProperty('--cad-top', cadYStr);
+    }
+    body.classList.toggle('cad-active', (y + vh * 0.45 > cadStart) && (maxCadTop >= 88 + cadHalfH));
 
     if (targets.length) {
-      var line = y + 115;
+      var line = y + Math.max(130, vh * (0.34 + 0.22 * p));
       var current = null;
       for (var i = 0; i < targets.length; i++) {
         if (targets[i].top <= line) current = targets[i].id;
       }
-      if (y < 80) current = null;
-      else if (window.innerHeight + y >= root.scrollHeight - 4) {
-        current = targets[targets.length - 1].id;
+      var cadCurrent = current;
+      if (y < 80) {
+        current = null;
+        cadCurrent = null;
+      } else if (window.innerHeight + y >= root.scrollHeight - 4) {
+        if (pinnedNavId === 'stack') {
+          current = 'stack';
+          cadCurrent = 'stack';
+        } else {
+          current = targets[targets.length - 1].id;
+          cadCurrent = 'stack';
+        }
       }
       navLinks.forEach(function (a) {
         if (current && a.getAttribute('href') === '#' + current) {
@@ -103,6 +174,17 @@
           a.removeAttribute('aria-current');
         }
       });
+      cadLinks.forEach(function (a) {
+        if (cadCurrent && a.dataset.target === cadCurrent) {
+          a.setAttribute('aria-current', 'location');
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      });
+      if (cadSecVal) {
+        var secMap = { profile: '01 / 04', publication: '02 / 04', projects: '03 / 04', stack: '04 / 04' };
+        cadSecVal.textContent = secMap[cadCurrent] || '01 / 04';
+      }
     }
   }
 
@@ -653,19 +735,19 @@
 
     if (narrowLayout) {
       var textTop = edBox ? (edBox.top - heroBox.top) : (H * 0.34);
-      c = Math.min(W * 1.25, H * 0.85);
+      c = Math.min(W * 1.32, H * 0.92);
       var airfoilH = 0.115 * c;
       var minOy = 70 + airfoilH / 2;
-      var maxOy = Math.max(minOy, textTop - 26 - airfoilH / 2);
+      var maxOy = Math.max(minOy, textTop - 24 - airfoilH / 2);
       ox = W * 0.50;
-      oy = Math.min(Math.max(H * 0.24, minOy), maxOy);
+      oy = Math.min(Math.max(H * 0.25, minOy), maxOy);
       baseU = 2.5;
     } else {
       var textRight = edBox ? (edBox.right - heroBox.left) : Math.min(W * 0.45, 580);
-      var airfoilLeft = textRight + 64;
-      var airfoilRight = Math.min(W - 80, W * 0.94);
-      var availW = Math.max(240, airfoilRight - airfoilLeft);
-      c = Math.min(availW / 0.72, W * 0.54, H * 1.18);
+      var airfoilLeft = textRight + 56;
+      var airfoilRight = Math.min(W - 48, W * 0.96);
+      var availW = Math.max(260, airfoilRight - airfoilLeft);
+      c = Math.min(availW / 0.68, W * 0.58, H * 1.28);
       ox = (airfoilLeft + airfoilRight) * 0.5;
       oy = H * 0.47;
       baseU = 3.5;

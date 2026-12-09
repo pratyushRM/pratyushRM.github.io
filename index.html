@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pratyush Roshan Mallik — Aerodynamics &amp; Machine Learning</title>
+<title>Pratyush Roshan Mallik</title>
 <meta name="description" content="Engineering portfolio of Pratyush Roshan Mallik (IIT Delhi) — computational fluid dynamics, machine learning surrogates, and autonomous systems, featuring a live full-screen 30P30N vortex-panel flow simulation.">
 <meta name="author" content="Pratyush Roshan Mallik">
 <meta name="theme-color" content="#0b0f17">
 
-<link rel="icon" href="favicon.svg?v=5" type="image/svg+xml">
-<link rel="icon" href="images/favicon-32.png?v=5" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=5">
+<link rel="icon" href="favicon.svg?v=6" type="image/svg+xml">
+<link rel="icon" href="images/favicon-32.png?v=6" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=6">
 <link rel="manifest" href="site.webmanifest">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,10 +43,19 @@
       <a class="brand" href="#top" aria-label="Back to top">
         <svg viewBox="0 0 128 128" width="38" height="38" role="img" aria-label="Pratyush Roshan Mallik">
           <defs>
-            <linearGradient id="brandGrad" x1="24" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+            <linearGradient id="brandPGrad" x1="36" y1="20" x2="44" y2="108" gradientUnits="userSpaceOnUse">
+              <stop class="p0" offset="0%"/>
+              <stop class="p1" offset="44%"/>
+              <stop class="p2" offset="74%"/>
+              <stop class="p3" offset="100%"/>
+            </linearGradient>
+            <linearGradient id="brandGrad" x1="44" y1="62" x2="104" y2="78" gradientUnits="userSpaceOnUse">
               <stop class="g0" offset="0%"/>
-              <stop class="g1" offset="50%"/>
-              <stop class="g2" offset="100%"/>
+              <stop class="g1" offset="22%"/>
+              <stop class="g2" offset="36%"/>
+              <stop class="g3" offset="54%"/>
+              <stop class="g4" offset="72%"/>
+              <stop class="g5" offset="100%"/>
             </linearGradient>
           </defs>
           <g transform="translate(64 64) scale(1.12) translate(-64 -64)">
@@ -89,6 +98,27 @@
 </header>
 
 <main id="main">
+  <aside class="cad-rail is-left" aria-label="Sheet zone navigation">
+    <span class="cad-tag">SHEET INDEX</span>
+    <nav class="cad-zones">
+      <a href="#profile" data-target="profile"><span class="cad-z">A</span><span class="cad-n">01</span><span class="cad-lbl">Profile</span></a>
+      <a href="#publication" data-target="publication"><span class="cad-z">B</span><span class="cad-n">02</span><span class="cad-lbl">Research</span></a>
+      <a href="#projects" data-target="projects"><span class="cad-z">C</span><span class="cad-n">03</span><span class="cad-lbl">Projects</span></a>
+      <a href="#stack" data-target="stack"><span class="cad-z">D</span><span class="cad-n">04</span><span class="cad-lbl">Stack</span></a>
+    </nav>
+  </aside>
+
+  <aside class="cad-rail is-right" aria-label="Page reading progress">
+    <div class="cad-datum-block">
+      <span class="cad-tag">PROGRESS</span>
+      <div class="cad-meter" aria-hidden="true"><span id="cad-depth-bar"></span></div>
+      <dl class="cad-specs">
+        <div><dt>SEC</dt><dd id="cad-sec-val">01 / 04</dd></div>
+        <div><dt>SCROLL</dt><dd id="cad-depth-val">000%</dd></div>
+      </dl>
+      <a class="cad-top-link" href="#top">↑ TOP</a>
+    </div>
+  </aside>
 
   <!-- =====================================================================
        HERO — Full-screen interactive 30P30N vortex-panel flow simulation
@@ -99,7 +129,7 @@
     <div class="shell hero-copy">
       <div class="hero-editorial">
         <p class="hero-greet">Hi there <span class="wave-hand" role="img" aria-label="waving hand">👋</span></p>
-        <h1>Pratyush Roshan Mallik</h1>
+        <h1>I am Pratyush</h1>
         <p class="hero-tagline">
           <span class="tagline-prefix">Currently</span>
           <span class="rotator-stage" id="hero-rotator">
@@ -110,14 +140,12 @@
             <span class="rotator-word">exploring CFD &amp; AI.</span>
           </span>
         </p>
-        <p class="hero-lede">
-          I'm an M.Tech student in Engineering Analysis &amp; Design at IIT Delhi with a B.Tech in Aerospace Engineering. I study how airfoils stall, flows separate, and neural networks learn to predict unsteady mechanics.
-        </p>
-
-        <div class="hero-cta">
-          <a class="cta-solid" href="#projects">Explore engineering work</a>
-        </div>
       </div>
+    </div>
+
+    <div class="flow-hint" aria-hidden="true">
+      <span class="hint-dot"></span>
+      <span>Move cursor or click to disturb flow</span>
     </div>
 
     <div class="flow-controls" role="group" aria-label="Flow simulation controls">
@@ -395,7 +423,6 @@
       <div class="shell terminal-inner">
         <div class="terminal-copy">
           <h2>Let's talk flows, models, or research.</h2>
-          <p>Reach out directly via email or explore my repositories and academic profile.</p>
 
           <div class="mail-bar">
             <button id="reveal-btn" class="cta-solid" type="button">Reveal email address</button>
@@ -440,7 +467,7 @@
 
     <footer class="concept-foot">
       <div class="shell foot-row">
-        <span class="mono-label">30P30N VORTEX-PANEL SOLVER · ZERO FRAMEWORKS</span>
+        <span class="mono-label">Best Viewed at 1 atm</span>
       </div>
     </footer>
   </div>

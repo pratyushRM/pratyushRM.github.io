@@ -1,20 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Pratyush Roshan Mallik">
   <defs>
-    <linearGradient id="solarJade" x1="24" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34D399"/>
-      <stop offset="50%" stop-color="#10B981"/>
+    <linearGradient id="p4P" x1="36" y1="20" x2="44" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="44%" stop-color="#0EA5E9"/>
+      <stop offset="74%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+    <linearGradient id="p4RM" x1="44" y1="62" x2="104" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="22%" stop-color="#38BDF8"/>
+      <stop offset="36%" stop-color="#2DD4BF"/>
+      <stop offset="54%" stop-color="#34D399"/>
+      <stop offset="72%" stop-color="#10B981"/>
       <stop offset="100%" stop-color="#FBBF24"/>
     </linearGradient>
   </defs>
   <g transform="translate(64 64) scale(1.12) translate(-64 -64)">
     <!-- Subtle 11% outer echo halo around P -->
-    <path fill="none" stroke="#94A3B8" stroke-width="4.5" stroke-linejoin="round" opacity="0.11" d="M 24 106.8 Q 24 105.5 25.5 105.5 Q 30 105.5 30 99 L 30 29 Q 30 22.5 25.5 22.5 Q 24 22.5 24 21.2 Q 24 20 25.5 20 L 48 20 C 59 20 65 27 65 37.5 C 65 48 59 55 48 55 L 40 55 L 40 99 Q 40 105.5 44.5 105.5 Q 46 105.5 46 106.8 Q 46 108 44.5 108 L 25.5 108 Q 24 108 24 106.8 Z"/>
+    <path fill="none" stroke="url(#p4P)" stroke-width="4.55" stroke-linejoin="round" opacity="0.11" d="M 24 106.8 Q 24 105.5 25.5 105.5 Q 30 105.5 30 99 L 30 29 Q 30 22.5 25.5 22.5 Q 24 22.5 24 21.2 Q 24 20 25.5 20 L 48 20 C 59 20 65 27 65 37.5 C 65 48 59 55 48 55 L 40 55 L 40 99 Q 40 105.5 44.5 105.5 Q 46 105.5 46 106.8 Q 46 108 44.5 108 L 25.5 108 Q 24 108 24 106.8 Z"/>
     <!-- Hollow smooth curved-bracket P -->
-    <g fill="none" stroke="#94A3B8" stroke-width="2.35" stroke-linejoin="round">
+    <g fill="none" stroke="url(#p4P)" stroke-width="2.45" stroke-linejoin="round">
       <path d="M 24 106.8 Q 24 105.5 25.5 105.5 Q 30 105.5 30 99 L 30 29 Q 30 22.5 25.5 22.5 Q 24 22.5 24 21.2 Q 24 20 25.5 20 L 48 20 C 59 20 65 27 65 37.5 C 65 48 59 55 48 55 L 40 55 L 40 99 Q 40 105.5 44.5 105.5 Q 46 105.5 46 106.8 Q 46 108 44.5 108 L 25.5 108 Q 24 108 24 106.8 Z"/>
       <path d="M 40 23.5 L 47 23.5 C 53 23.5 55.5 28 55.5 37.5 C 55.5 47 53 51.5 47 51.5 L 40 51.5 Z"/>
     </g>
-    <!-- Solid Solar Jade R/M -->
-    <path fill="url(#solarJade)" d="M 46.5 59 L 53.5 59 Q 55 59 55.6 60.5 L 67.2 92 Q 68 94 68.7 92 L 87.3 22.5 Q 88 20 90.5 20 L 101.2 20 Q 103.8 20 102 22 L 98 26.5 L 98 101.5 L 102 106 Q 103.8 108 101.2 108 L 85.8 108 Q 83.2 108 85 106 L 88 101.5 L 88 36 L 71.5 106 C 69.8 109 65.2 109 63.5 106 L 45.6 60.8 Q 45 59 46.5 59 Z"/>
+    <!-- Solid Aero Sky Bridge R/M -->
+    <path fill="url(#p4RM)" d="M 46.5 59 L 53.5 59 Q 55 59 55.6 60.5 L 67.2 92 Q 68 94 68.7 92 L 87.3 22.5 Q 88 20 90.5 20 L 101.2 20 Q 103.8 20 102 22 L 98 26.5 L 98 101.5 L 102 106 Q 103.8 108 101.2 108 L 85.8 108 Q 83.2 108 85 106 L 88 101.5 L 88 36 L 71.5 106 C 69.8 109 65.2 109 63.5 106 L 45.6 60.8 Q 45 59 46.5 59 Z"/>
   </g>
 </svg>
