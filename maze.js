@@ -35,7 +35,7 @@
   /* ---------------------------------------------------------------------------
      Tunables
      ------------------------------------------------------------------------ */
-  const PARTICLE_COUNT = 2100;
+  const PARTICLE_COUNT = 1450;
   const TRAIL_FADE     = 0.036;    // fraction erased per 60 fps frame
   const SPEED_SCALE    = 180;
   const TIME_SCALE     = 0.00035;  // field evolution rate (per ms)
@@ -45,7 +45,7 @@
   const LIFESPAN_MAX   = 600;      // in 60 fps frames, ~10 s
 
   const FRAME_MS       = 1000 / 60;  // reference frame duration
-  const MIN_FRAME_MS   = 20;         // caps the loop near 50 fps
+  const MIN_FRAME_MS   = 22;         // caps the loop near 45 fps
   const MAX_DT_MS      = 50;         // clamp long gaps (tab switches, hitches)
 
   let SKY = '142,202,230';
@@ -74,6 +74,7 @@
   let t0        = performance.now();
   let lastDraw  = t0;
   let vx = 0, vy = 0;                          // scratch output of velocity()
+  let lastFadeKey = -1, lastFadeFill = '';
 
   /* ---------------------------------------------------------------------------
      Layout
@@ -165,8 +166,13 @@
     const t = (now - t0) * TIME_SCALE;
 
     // Fade the previous frame; the erase amount compounds correctly with dt.
+    const fadeKey = ((1 - Math.pow(1 - TRAIL_FADE, k)) * 1000 + 0.5) | 0;
+    if (fadeKey !== lastFadeKey) {
+      lastFadeKey = fadeKey;
+      lastFadeFill = `rgba(0,0,0,${fadeKey / 1000})`;
+    }
     ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = `rgba(0,0,0,${1 - Math.pow(1 - TRAIL_FADE, k)})`;
+    ctx.fillStyle = lastFadeFill;
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over';
 

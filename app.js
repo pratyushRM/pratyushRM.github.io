@@ -149,8 +149,113 @@
   }
 
   /* ---------------------------------------------------------------------------
-     3. Publication Monograph Tabs & Layout Sync
+     3. Hero Slot-Machine Tagline Rotator & Publication Tabs
      ------------------------------------------------------------------------ */
+  var rotatorEl = document.getElementById('hero-rotator');
+  if (rotatorEl && !reduce.matches) {
+    var rWords = Array.prototype.slice.call(rotatorEl.querySelectorAll('.rotator-word'));
+    if (rWords.length > 1) {
+      var reel = document.createElement('span');
+      reel.className = 'rotator-reel';
+      reel.setAttribute('aria-hidden', 'true');
+      rotatorEl.appendChild(reel);
+
+      var rIdx = 0;
+      var holdTimer = 0;
+      var spinTimer = 0;
+      var HOLD_MS = 3000;
+      var REEL_TICKS = [34, 34, 34, 34, 36, 36, 36, 38, 40, 42, 46, 52, 60, 70, 82];
+      var POOL = [
+        'unsteady', 'vortex', 'neural', 'surrogate', 'Mach', 'Reynolds',
+        'turbulent', 'airfoil', 'wake', 'autonomous', 'gradient', 'solver',
+        'separation', 'circulation', 'dynamics', 'Navier-Stokes', 'latent', 'CFD'
+      ];
+      var GLYPHS = 'aeiourstlnmpdcfgvhk';
+
+      var scrambleFragment = function (word) {
+        var out = '';
+        for (var i = 0; i < word.length; i++) {
+          var ch = word.charAt(i);
+          if (ch === '-' || Math.random() < 0.45) {
+            out += ch;
+          } else {
+            out += GLYPHS.charAt(Math.floor(Math.random() * GLYPHS.length));
+          }
+        }
+        return out;
+      };
+
+      var buildJumble = function (maxChars) {
+        var a = POOL[Math.floor(Math.random() * POOL.length)];
+        var b = POOL[Math.floor(Math.random() * POOL.length)];
+        var c = POOL[Math.floor(Math.random() * POOL.length)];
+        var text = scrambleFragment(a) + ' ' + b + ' ' + scrambleFragment(c);
+        return text.slice(0, Math.max(14, maxChars - 1));
+      };
+
+      var clearRotatorTimers = function () {
+        if (holdTimer) { window.clearTimeout(holdTimer); holdTimer = 0; }
+        if (spinTimer) { window.clearTimeout(spinTimer); spinTimer = 0; }
+      };
+
+      var resetToActive = function () {
+        clearRotatorTimers();
+        rotatorEl.removeAttribute('data-spinning');
+        reel.classList.remove('is-spinning');
+        reel.textContent = '';
+        rWords.forEach(function (w, i) {
+          w.classList.remove('is-leaving');
+          w.classList.toggle('is-active', i === rIdx);
+        });
+      };
+
+      var scheduleNextSpin = function () {
+        clearRotatorTimers();
+        if (document.hidden) return;
+        holdTimer = window.setTimeout(runSlotSpin, HOLD_MS);
+      };
+
+      var runSlotSpin = function () {
+        if (document.hidden) return;
+        var cur = rWords[rIdx];
+        var nextIdx = (rIdx + 1) % rWords.length;
+        var next = rWords[nextIdx];
+        var maxChars = next.textContent.trim().length;
+        var tick = 0;
+
+        cur.classList.remove('is-active');
+        cur.classList.add('is-leaving');
+        rotatorEl.setAttribute('data-spinning', 'true');
+        reel.textContent = buildJumble(maxChars);
+        reel.classList.add('is-spinning');
+
+        var step = function () {
+          if (document.hidden) { resetToActive(); return; }
+          if (tick < REEL_TICKS.length) {
+            reel.textContent = buildJumble(maxChars);
+            var delay = REEL_TICKS[tick++];
+            spinTimer = window.setTimeout(step, delay);
+          } else {
+            reel.classList.remove('is-spinning');
+            reel.textContent = '';
+            rotatorEl.removeAttribute('data-spinning');
+            cur.classList.remove('is-leaving');
+            next.classList.add('is-active');
+            rIdx = nextIdx;
+            scheduleNextSpin();
+          }
+        };
+        spinTimer = window.setTimeout(step, REEL_TICKS[tick++]);
+      };
+
+      scheduleNextSpin();
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) resetToActive();
+        else scheduleNextSpin();
+      });
+    }
+  }
+
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-bar [role="tab"]'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.monograph-drawer [role="tabpanel"]'));
 
@@ -214,9 +319,9 @@
   var ctx = cv.getContext('2d');
   var editorialEl = heroEl.querySelector('.hero-editorial');
 
-  var PANELS = [130, 360, 130];
+  var PANELS = [85, 220, 85];
   var BG = '#0a1626';
-  var RES_STEPS = [1, 1.5, 2, 2.5];
+  var RES_STEPS = [1, 1.25, 1.5];
   var QUALITY = { level: 0, acc: 0, work: 0, n: 0 };
   var GUST_MIN_MS = 26000;
   var GUST_MAX_MS = 64000;
@@ -231,7 +336,7 @@
   var mqShortLand = window.matchMedia('(orientation: landscape) and (max-height: 520px)');
   var isNarrow = function () { return mqCompact.matches && !mqShortLand.matches; };
 
-  var deviceMaxScale = function () { return Math.min(window.devicePixelRatio || 1, 2.5); };
+  var deviceMaxScale = function () { return Math.min(window.devicePixelRatio || 1, 1.5); };
   var resIdx = RES_STEPS.length - 1;
   while (resIdx > 0 && RES_STEPS[resIdx] > deviceMaxScale() + 0.05) resIdx--;
   var resLocked = false;
@@ -249,21 +354,24 @@
   var c = 300, ox = 300, oy = 200;
   var U = 3.5, baseU = 3.5;
   var polys = [];
+  var airfoilPath = null;
   var box = [0, 0, 0, 0];
-  var gx0 = 0, gy0 = 0, gh = 6, gnx = 0, gny = 0;
+  var gx0 = 0, gy0 = 0, gh = 8, gnx = 0, gny = 0;
   var gu = null, gv = null;
   var F0u = null, F0v = null, F90u = null, F90v = null;
-  var ps = [];
+  var pCount = 0, pCap = 0;
+  var pX = null, pY = null, pPX = null, pPY = null, pLife = null, pStuck = null;
   var raf = 0;
   var vx = 0, vy = 0;
   var narrowLayout = false;
   var paused = false;
   var heroInView = true;
-  var runMs = 0, lastNow = 0, lastDraw = 0;
+  var runMs = 0, lastDraw = 0;
   var rebuildQueued = false;
   var bodyGrad = null;
   var frozen = false;
   var bakeRaf = 0;
+  var lastFadeKey = -1, lastFadeStyle = '';
 
   var gustAt = 0, nextGust = 0, gustScale = 1;
   var ripples = [];
@@ -287,7 +395,9 @@
   var FAST_CORE_FROM = TRAIL_BANDS - 2;
   var trailCore = new Array(TRAIL_BANDS);
   var trailHotCore = null;
-  var trailPaths = new Array(TRAIL_BANDS);
+  var segBufs = new Array(TRAIL_BANDS);
+  var segCounts = new Int32Array(TRAIL_BANDS);
+  var segCap = 0;
   var airfoilStroke = 'rgba(186,232,255,.95)';
   var trailWidth = 1.35;
   var trailFade = 0.115;
@@ -387,19 +497,33 @@
     vy = -U * sol.Uy;
   }
 
-  function spawn(p, anywhere) {
-    if (anywhere) {
-      p.x = Math.random() * W;
-      p.y = Math.random() * H;
-    } else {
-      p.x = -10;
-      p.y = Math.random() * H;
+  function spawnAt(i, anywhere) {
+    var x = anywhere ? Math.random() * W : -10;
+    var y = Math.random() * H;
+    pX[i] = x;
+    pY[i] = y;
+    pPX[i] = x;
+    pPY[i] = y;
+    pLife[i] = 900 + Math.random() * 800;
+    pStuck[i] = 0;
+  }
+
+  function ensureParticleBuffers(count) {
+    if (count > pCap) {
+      pCap = count;
+      pX = new Float32Array(pCap);
+      pY = new Float32Array(pCap);
+      pPX = new Float32Array(pCap);
+      pPY = new Float32Array(pCap);
+      pLife = new Float32Array(pCap);
+      pStuck = new Uint16Array(pCap);
     }
-    p.px = p.x;
-    p.py = p.y;
-    p.life = 900 + Math.random() * 800;
-    p.stuck = 0;
-    return p;
+    if (count > segCap) {
+      segCap = count;
+      for (var b = 0; b < TRAIL_BANDS; b++) {
+        segBufs[b] = new Float32Array(segCap * 4);
+      }
+    }
   }
 
   function setupCanvas(canvas, context, d) {
@@ -434,8 +558,10 @@
 
   function computeBasisGrids() {
     var N = gnx * gny, tmp = [0, 0];
-    F0u  = new Float64Array(N); F0v  = new Float64Array(N);
-    F90u = new Float64Array(N); F90v = new Float64Array(N);
+    if (!F0u || F0u.length < N) {
+      F0u  = new Float32Array(N); F0v  = new Float32Array(N);
+      F90u = new Float32Array(N); F90v = new Float32Array(N);
+    }
 
     var s0  = window.Airfoil.solve(polysW, 0);
     var s90 = window.Airfoil.solve(polysW, 90);
@@ -468,7 +594,7 @@
 
   function buildField() {
     var N = gnx * gny;
-    if (!gu || gu.length !== N) {
+    if (!gu || gu.length < N) {
       gu = new Float32Array(N);
       gv = new Float32Array(N);
     }
@@ -496,13 +622,13 @@
   }
 
   function prewarmFlow(steps) {
-    if (!sol || !ps.length) return;
+    if (!sol || !pCount) return;
     for (var s = 0; s < steps; s++) frame(1);
   }
 
   function bakeStatic(frames) {
     window.cancelAnimationFrame(bakeRaf);
-    if (!sol || !ps.length) return;
+    if (!sol || !pCount) return;
     ctx.clearRect(0, 0, W, H);
     var left = frames | 0;
     function step() {
@@ -560,12 +686,24 @@
         });
       });
       box = [x0 - 3, x1 + 3, y0 - 3, y1 + 3];
+      if (typeof Path2D === 'function') {
+        airfoilPath = new Path2D();
+        for (var pk = 0; pk < polys.length; pk++) {
+          var polyPts = polys[pk];
+          for (var qi = 0; qi < polyPts.length; qi++) {
+            if (qi) airfoilPath.lineTo(polyPts[qi][0], polyPts[qi][1]);
+            else airfoilPath.moveTo(polyPts[qi][0], polyPts[qi][1]);
+          }
+          airfoilPath.closePath();
+        }
+      }
     } else {
       polys = [];
+      airfoilPath = null;
       box = [0, 0, 0, 0];
     }
 
-    gh = Math.max(7, Math.round(c / 72));
+    gh = Math.max(8, Math.round(c / 58));
     gx0 = 0; gy0 = 0;
     gnx = Math.ceil(W / gh) + 1;
     gny = Math.ceil(H / gh) + 1;
@@ -575,11 +713,11 @@
       buildField();
     }
 
-    var perPx = narrowLayout ? 950 : 680;
-    var maxPs = narrowLayout ? 850 : 1750;
-    var count = Math.round(Math.min(maxPs, Math.floor(W * H / perPx)) * qualityScale());
-    ps = [];
-    for (var pi = 0; pi < Math.max(220, count); pi++) ps.push(spawn({}, true));
+    var perPx = narrowLayout ? 1300 : 920;
+    var maxPs = narrowLayout ? 580 : 1220;
+    pCount = Math.max(200, Math.round(Math.min(maxPs, Math.floor(W * H / perPx)) * qualityScale()));
+    ensureParticleBuffers(pCount);
+    for (var pi = 0; pi < pCount; pi++) spawnAt(pi, true);
 
     rebuildBodyGrad();
 
@@ -594,20 +732,32 @@
   function frame(dtScale) {
     var kStep = dtScale || 1;
     var fadeAmt = 1 - Math.pow(1 - trailFade, kStep);
+    var fadeKey = (fadeAmt * 1000 + 0.5) | 0;
+    if (fadeKey !== lastFadeKey) {
+      lastFadeKey = fadeKey;
+      lastFadeStyle = 'rgba(0,0,0,' + (fadeKey / 1000) + ')';
+    }
     ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = 'rgba(0,0,0,' + fadeAmt.toFixed(4) + ')';
+    ctx.fillStyle = lastFadeStyle;
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over';
 
-    for (var b = 0; b < TRAIL_BANDS; b++) trailPaths[b] = null;
+    segCounts.fill(0);
 
     if (sol) {
-      for (var i = 0; i < ps.length; i++) {
-        var p = ps[i];
-        sample(p.x, p.y);
+      var polyLen = polys.length;
+      var box0 = box[0], box1 = box[1], box2 = box[2], box3 = box[3];
+      var mOn = mouse.on, mX = mouse.x, mY = mouse.y;
+      var velScale = gustScale * kStep;
+      var invU = 1 / U;
+      var minStuckV2 = 0.002 * U * U;
 
-        if (mouse.on) {
-          var mx = p.x - mouse.x, my = p.y - mouse.y;
+      for (var i = 0; i < pCount; i++) {
+        var x = pX[i], y = pY[i];
+        sample(x, y);
+
+        if (mOn) {
+          var mx = x - mX, my = y - mY;
           var r2 = mx * mx + my * my;
           var R = 5;
           var falloff = (R * R) / (r2 + R * R);
@@ -619,88 +769,108 @@
         }
 
         var speed2 = vx * vx + vy * vy;
-        if (speed2 < 0.002 * U * U) {
-          var nearSolid = p.x > box[0] && p.x < box[1] && p.y > box[2] && p.y < box[3];
-          if (nearSolid && ++p.stuck > 300) { spawn(p, false); continue; }
-        } else {
-          p.stuck = 0;
+        var nearSolid = x > box0 && x < box1 && y > box2 && y < box3;
+        if (speed2 < minStuckV2) {
+          if (nearSolid && ++pStuck[i] > 300) { spawnAt(i, false); continue; }
+        } else if (pStuck[i]) {
+          pStuck[i] = 0;
         }
 
-        p.px = p.x; p.py = p.y;
-        p.x += vx * gustScale * kStep;
-        p.y += vy * gustScale * kStep;
-        p.life -= kStep;
+        var nx = x + vx * velScale;
+        var ny = y + vy * velScale;
+        pLife[i] -= kStep;
 
-        if (p.life < 0 || p.x > W + 10 || p.x < -30) { spawn(p, false); continue; }
+        if (pLife[i] < 0 || nx > W + 10 || nx < -30) { spawnAt(i, false); continue; }
 
-        if (p.y > H + 5) { p.y -= H + 10; p.px = p.x; p.py = p.y; }
-        else if (p.y < -5) { p.y += H + 10; p.px = p.x; p.py = p.y; }
+        var px = x, py = y;
+        if (ny > H + 5) { ny -= H + 10; px = nx; py = ny; }
+        else if (ny < -5) { ny += H + 10; px = nx; py = ny; }
 
-        if (p.x > box[0] && p.x < box[1] && p.y > box[2] && p.y < box[3]) {
+        if (nx > box0 && nx < box1 && ny > box2 && ny < box3) {
           var hit = false;
-          for (var k = 0; k < polys.length; k++) {
-            if (inside(p.x, p.y, polys[k])) { hit = true; break; }
+          for (var k = 0; k < polyLen; k++) {
+            if (inside(nx, ny, polys[k])) { hit = true; break; }
           }
-          if (hit) { spawn(p, false); continue; }
+          if (hit) { spawnAt(i, false); continue; }
         }
 
-        var dx = p.x - p.px, dy = p.y - p.py;
+        pPX[i] = px; pPY[i] = py;
+        pX[i] = nx;  pY[i] = ny;
+
+        var dx = nx - px, dy = ny - py;
         var len2 = dx * dx + dy * dy;
-        var onSurface = p.x > box[0] && p.x < box[1] && p.y > box[2] && p.y < box[3];
-        if (len2 < 0.20 && onSurface) continue;
+        if (len2 < 0.20 && nx > box0 && nx < box1 && ny > box2 && ny < box3) continue;
 
         var speed = Math.sqrt(speed2);
-        var t = Math.min(Math.max((speed / U - 1 + 0.55) / 1.30, 0), 1);
+        var t = Math.min(Math.max((speed * invU - 1 + 0.55) / 1.30, 0), 1);
         var band = (t * (TRAIL_BANDS - 1) + 0.5) | 0;
-
-        var path = trailPaths[band];
-        if (!path) path = trailPaths[band] = new Path2D();
-
-        if (len2 >= 1.6) {
-          path.moveTo(p.px, p.py);
-          path.lineTo(p.x, p.y);
-        } else if (speed > 0) {
-          var inv = 1.6 / (speed + 1e-9);
-          path.moveTo(p.x, p.y);
-          path.lineTo(p.x + vx * inv, p.y + vy * inv);
+        var idx = segCounts[band];
+        if (idx < segCap) {
+          var buf = segBufs[band];
+          var o = idx * 4;
+          if (len2 >= 1.6) {
+            buf[o] = px; buf[o + 1] = py; buf[o + 2] = nx; buf[o + 3] = ny;
+          } else if (speed > 0) {
+            var inv = 1.6 / (speed + 1e-9);
+            buf[o] = nx; buf[o + 1] = ny; buf[o + 2] = nx + vx * inv; buf[o + 3] = ny + vy * inv;
+          } else {
+            continue;
+          }
+          segCounts[band] = idx + 1;
         }
       }
 
       ctx.lineCap = 'round';
       ctx.lineWidth = trailWidth;
       for (var b2 = 0; b2 < TRAIL_BANDS; b2++) {
-        var bPath = trailPaths[b2];
-        if (!bPath) continue;
+        var countB = segCounts[b2];
+        if (!countB) continue;
+        var sBuf = segBufs[b2];
+        ctx.beginPath();
+        for (var s = 0, lim = countB * 4; s < lim; s += 4) {
+          ctx.moveTo(sBuf[s], sBuf[s + 1]);
+          ctx.lineTo(sBuf[s + 2], sBuf[s + 3]);
+        }
         ctx.strokeStyle = trailCore[b2];
-        ctx.stroke(bPath);
+        ctx.stroke();
       }
       if (trailHotCore) {
         ctx.lineWidth = Math.max(0.7, trailWidth * 0.55);
         ctx.strokeStyle = trailHotCore;
+        ctx.beginPath();
         for (var bh = FAST_CORE_FROM; bh < TRAIL_BANDS; bh++) {
-          if (trailPaths[bh]) ctx.stroke(trailPaths[bh]);
+          var countH = segCounts[bh];
+          if (!countH) continue;
+          var hBuf = segBufs[bh];
+          for (var sh = 0, limH = countH * 4; sh < limH; sh += 4) {
+            ctx.moveTo(hBuf[sh], hBuf[sh + 1]);
+            ctx.lineTo(hBuf[sh + 2], hBuf[sh + 3]);
+          }
         }
+        ctx.stroke();
       }
     }
 
     if (polys.length) {
       ctx.lineJoin = 'round';
       ctx.fillStyle = bodyGrad || (isDarkMode() ? BG : '#1e293b');
-      polys.forEach(function (P) {
-        ctx.beginPath();
-        P.forEach(function (q, idx) { if (idx) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
-        ctx.closePath();
-        ctx.fill();
-      });
-
       ctx.lineWidth = 1.6;
       ctx.strokeStyle = airfoilStroke;
-      polys.forEach(function (P) {
-        ctx.beginPath();
-        P.forEach(function (q, idx) { if (idx) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
-        ctx.closePath();
-        ctx.stroke();
-      });
+      if (airfoilPath) {
+        ctx.fill(airfoilPath);
+        ctx.stroke(airfoilPath);
+      } else {
+        for (var pIdx = 0; pIdx < polys.length; pIdx++) {
+          var P = polys[pIdx];
+          ctx.beginPath();
+          for (var qi2 = 0; qi2 < P.length; qi2++) {
+            if (qi2) ctx.lineTo(P[qi2][0], P[qi2][1]); else ctx.moveTo(P[qi2][0], P[qi2][1]);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
     }
 
     if (ripples.length) {
@@ -725,7 +895,7 @@
 
   function startLoop() {
     if (raf) return;
-    lastNow = 0;
+    lastDraw = 0;
     raf = window.requestAnimationFrame(loop);
   }
 
@@ -755,7 +925,7 @@
     resLocked = true;
     if (QUALITY.level >= 3) { freezeFlow(); return; }
     var keep = QUALITY.level === 1 ? 0.72 : 0.6;
-    ps.length = Math.max(240, Math.round(ps.length * keep));
+    pCount = Math.max(200, Math.round(pCount * keep));
   }
 
   function updateGust(now) {
@@ -776,17 +946,16 @@
 
   function loop(now) {
     raf = window.requestAnimationFrame(loop);
-    if (!lastNow) lastNow = now;
-    var dt = Math.min(120, now - lastNow);
-    lastNow = now;
+    var minGap = QUALITY.level >= 2 ? 30 : 14.5;
+    if (lastDraw && now - lastDraw < minGap) return;
+
+    var dt = lastDraw ? Math.min(120, now - lastDraw) : 16.667;
+    lastDraw = now;
 
     if (MOBILE_AUTO_PAUSE_MS && narrowLayout) {
       runMs += Math.min(100, dt);
       if (runMs > MOBILE_AUTO_PAUSE_MS) { setPaused(true); return; }
     }
-
-    if (QUALITY.level >= 2 && now - lastDraw < 30) return;
-    lastDraw = now;
 
     var dtScale = Math.min(1.8, Math.max(0.4, dt / 16.667));
     var workStart = performance.now();
@@ -803,11 +972,11 @@
         var avgWork = QUALITY.work / QUALITY.n;
         QUALITY.acc = 0; QUALITY.work = 0; QUALITY.n = 0;
 
-        if (avg > 26 && !document.hidden) {
+        if (avg > 28 && avgWork > 8 && !document.hidden) {
           lowerQuality();
           if (frozen) return;
         } else if (
-          avg < 17.5 && avgWork < 6 && QUALITY.level === 0 && !resLocked &&
+          avg < 17.5 && avgWork < 5 && QUALITY.level === 0 && !resLocked &&
           resIdx < RES_STEPS.length - 1 && flowScale < deviceMaxScale() - 0.01
         ) {
           resIdx++;
