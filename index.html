@@ -6,7 +6,7 @@
 <title>Pratyush Roshan Mallik — Aerodynamics &amp; Machine Learning</title>
 <meta name="description" content="Engineering portfolio of Pratyush Roshan Mallik (IIT Delhi) — computational fluid dynamics, machine learning surrogates, and autonomous systems, featuring a live full-screen 30P30N vortex-panel flow simulation.">
 <meta name="author" content="Pratyush Roshan Mallik">
-<meta name="theme-color" content="#f5f2ea">
+<meta name="theme-color" content="#0b0f17">
 
 <link rel="icon" href="favicon.svg?v=5" type="image/svg+xml">
 <link rel="icon" href="images/favicon-32.png?v=5" sizes="32x32" type="image/png">
@@ -15,13 +15,13 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script>
 (function () {
   var t;
-  try { t = localStorage.getItem('concept-theme'); } catch (e) {}
-  if (!t) t = 'light';
+  try { t = localStorage.getItem('site-theme'); } catch (e) {}
+  if (!t) t = 'dark';
   document.documentElement.dataset.theme = t;
   var m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = t === 'dark' ? '#0b0f17' : '#f5f2ea';
@@ -41,7 +41,23 @@
   <div class="topbar-inner">
     <div class="topbar-left">
       <a class="brand" href="#top" aria-label="Back to top">
-        <img src="favicon.svg?v=5" alt="" width="34" height="34" decoding="async">
+        <svg viewBox="0 0 128 128" width="38" height="38" role="img" aria-label="Pratyush Roshan Mallik">
+          <defs>
+            <linearGradient id="brandGrad" x1="24" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+              <stop class="g0" offset="0%"/>
+              <stop class="g1" offset="50%"/>
+              <stop class="g2" offset="100%"/>
+            </linearGradient>
+          </defs>
+          <g transform="translate(64 64) scale(1.12) translate(-64 -64)">
+            <path class="brand-echo" fill="none" stroke-width="4.5" stroke-linejoin="round" d="M 24 106.8 Q 24 105.5 25.5 105.5 Q 30 105.5 30 99 L 30 29 Q 30 22.5 25.5 22.5 Q 24 22.5 24 21.2 Q 24 20 25.5 20 L 48 20 C 59 20 65 27 65 37.5 C 65 48 59 55 48 55 L 40 55 L 40 99 Q 40 105.5 44.5 105.5 Q 46 105.5 46 106.8 Q 46 108 44.5 108 L 25.5 108 Q 24 108 24 106.8 Z"/>
+            <g class="brand-p" fill="none" stroke-width="2.45" stroke-linejoin="round">
+              <path d="M 24 106.8 Q 24 105.5 25.5 105.5 Q 30 105.5 30 99 L 30 29 Q 30 22.5 25.5 22.5 Q 24 22.5 24 21.2 Q 24 20 25.5 20 L 48 20 C 59 20 65 27 65 37.5 C 65 48 59 55 48 55 L 40 55 L 40 99 Q 40 105.5 44.5 105.5 Q 46 105.5 46 106.8 Q 46 108 44.5 108 L 25.5 108 Q 24 108 24 106.8 Z"/>
+              <path d="M 40 23.5 L 47 23.5 C 53 23.5 55.5 28 55.5 37.5 C 55.5 47 53 51.5 47 51.5 L 40 51.5 Z"/>
+            </g>
+            <path fill="url(#brandGrad)" d="M 46.5 59 L 53.5 59 Q 55 59 55.6 60.5 L 67.2 92 Q 68 94 68.7 92 L 87.3 22.5 Q 88 20 90.5 20 L 101.2 20 Q 103.8 20 102 22 L 98 26.5 L 98 101.5 L 102 106 Q 103.8 108 101.2 108 L 85.8 108 Q 83.2 108 85 106 L 88 101.5 L 88 36 L 71.5 106 C 69.8 109 65.2 109 63.5 106 L 45.6 60.8 Q 45 59 46.5 59 Z"/>
+          </g>
+        </svg>
       </a>
     </div>
 
@@ -54,7 +70,7 @@
         <a href="#contact">Contact</a>
       </nav>
 
-      <button id="theme-btn" class="ctrl-icon" type="button" aria-label="Switch to dark theme">
+      <button id="theme-btn" class="ctrl-icon" type="button" aria-label="Switch to light theme">
         <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
         </svg>
@@ -82,6 +98,7 @@
 
     <div class="shell hero-copy">
       <div class="hero-editorial">
+        <p class="hero-greet">Hi there <span class="wave-hand" role="img" aria-label="waving hand">👋</span></p>
         <h1>Pratyush Roshan Mallik <em>Between fluid physics and machine intelligence.</em></h1>
         <p class="hero-lede">
           I'm an M.Tech student in Engineering Analysis &amp; Design at IIT Delhi with a B.Tech in Aerospace Engineering. I study how airfoils stall, flows separate, and neural networks learn to predict unsteady mechanics.
@@ -140,24 +157,6 @@
         <p class="lead-prose">
           With a foundation in aerospace engineering from IIEST Shibpur, my work now centers on the computational side of mechanics — building solvers, exploring optimisation, and designing learning-based models for complex fluid flows. Outside mechanics, I enjoy anything related to computers and technology.
         </p>
-
-        <div class="direction-row">
-          <article class="dir-tile">
-            <span class="mono-idx">D-01</span>
-            <h3>Computational Fluid Dynamics</h3>
-            <p>Panel solvers, URANS modeling, meshing strategies, and unsteady aerodynamics.</p>
-          </article>
-          <article class="dir-tile">
-            <span class="mono-idx">D-02</span>
-            <h3>Machine Learning</h3>
-            <p>Sequence architectures and hybrid surrogates for spatio-temporal flow prediction.</p>
-          </article>
-          <article class="dir-tile">
-            <span class="mono-idx">D-03</span>
-            <h3>Visualisation</h3>
-            <p>Interactive browser-native flow fields and telemetry tools with zero dependencies.</p>
-          </article>
-        </div>
 
         <ol class="ledger-list" aria-label="Education and Experience">
           <li>
@@ -223,7 +222,6 @@
         <p class="monograph-authors">Arnajit Ghosh, Bikash Koiri, <strong>Pratyush Roshan Mallik</strong>, Koustuv Debnath, L. Prince Raj</p>
         <div class="monograph-actions">
           <a class="cta-solid is-sm" href="https://doi.org/10.1016/j.ast.2025.110935" target="_blank" rel="noopener noreferrer">Read article (DOI) ↗</a>
-          <a class="cta-outline is-sm is-ink" href="https://scholar.google.com/citations?user=mws3klsAAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>
         </div>
       </div>
 
@@ -231,7 +229,6 @@
         <div class="tab-bar" role="tablist" aria-label="Publication details">
           <button type="button" role="tab" aria-selected="true" aria-controls="tab-overview" id="btn-overview">Overview</button>
           <button type="button" role="tab" aria-selected="false" aria-controls="tab-bench" id="btn-bench">Runtime Benchmark</button>
-          <button type="button" role="tab" aria-selected="false" aria-controls="tab-bib" id="btn-bib">BibTeX</button>
         </div>
 
         <div class="tab-panel" role="tabpanel" id="tab-overview" aria-labelledby="btn-overview">
@@ -255,20 +252,6 @@
             <div class="bar-track"><span class="bar-fill is-ml" style="width:8%"></span></div>
           </div>
         </div>
-
-        <div class="tab-panel" role="tabpanel" id="tab-bib" aria-labelledby="btn-bib" hidden>
-          <pre class="bib-code" id="bib-source">@article{ghosh2026unsteady,
-  title   = {Prediction of unsteady post-stall aerodynamics of a multi-element airfoil using {LSTM}-based architecture},
-  author  = {Ghosh, Arnajit and Koiri, Bikash and Mallik, Pratyush Roshan and Debnath, Koustuv and Prince Raj, L.},
-  journal = {Aerospace Science and Technology},
-  volume  = {168},
-  pages   = {110935},
-  year    = {2026},
-  note    = {Part B},
-  doi     = {10.1016/j.ast.2025.110935}
-}</pre>
-          <button class="cta-outline is-sm is-ink" type="button" id="copy-bib">Copy BibTeX</button>
-        </div>
       </div>
     </article>
   </section>
@@ -277,18 +260,9 @@
        03 · INTERACTIVE ENGINEERING & CODE MATRIX
        ===================================================================== -->
   <section class="shell band" id="projects">
-    <header class="band-head band-split">
-      <div class="band-title-wrap">
-        <span class="band-num">03</span>
-        <h2>Projects &amp; technical builds</h2>
-      </div>
-
-      <div class="filter-bar" role="group" aria-label="Filter projects">
-        <button type="button" class="filter-pill" data-filter="all" aria-pressed="true">All (4)</button>
-        <button type="button" class="filter-pill" data-filter="ml" aria-pressed="false">ML &amp; Surrogates</button>
-        <button type="button" class="filter-pill" data-filter="cfd" aria-pressed="false">CFD &amp; Aero</button>
-        <button type="button" class="filter-pill" data-filter="robotics" aria-pressed="false">Robotics &amp; RL</button>
-      </div>
+    <header class="band-head">
+      <span class="band-num">03</span>
+      <h2>Projects &amp; technical builds</h2>
     </header>
 
     <div class="project-deck">
@@ -449,7 +423,6 @@
     <footer class="concept-foot">
       <div class="shell foot-row">
         <span class="mono-label">30P30N VORTEX-PANEL SOLVER · ZERO FRAMEWORKS</span>
-        <a href="#top">Back to top ↑</a>
       </div>
     </footer>
   </div>

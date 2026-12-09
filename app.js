@@ -30,12 +30,12 @@
         t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     }
     if (persist) {
-      try { localStorage.setItem('concept-theme', t); } catch (e) {}
+      try { localStorage.setItem('site-theme', t); } catch (e) {}
     }
     if (flowSyncTheme) flowSyncTheme();
   }
 
-  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+  applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark', false);
   if (themeBtn) {
     themeBtn.addEventListener('click', function () {
       applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
@@ -149,7 +149,7 @@
   }
 
   /* ---------------------------------------------------------------------------
-     3. Publication Monograph Tabs & BibTeX Copy
+     3. Publication Monograph Tabs & Layout Sync
      ------------------------------------------------------------------------ */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-bar [role="tab"]'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('.monograph-drawer [role="tabpanel"]'));
@@ -162,37 +162,6 @@
       });
       panels.forEach(function (p) {
         p.hidden = p.id !== targetId;
-      });
-      measureTargets();
-      updateChrome();
-    });
-  });
-
-  var copyBibBtn = document.getElementById('copy-bib');
-  var bibSource  = document.getElementById('bib-source');
-  if (copyBibBtn && bibSource) {
-    copyBibBtn.addEventListener('click', function () {
-      copyText(bibSource.textContent).then(function (ok) {
-        showToast(ok ? 'BibTeX copied to clipboard' : 'Copy unavailable — select text manually');
-      });
-    });
-  }
-
-  /* ---------------------------------------------------------------------------
-     4. Filterable Project Matrix
-     ------------------------------------------------------------------------ */
-  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-pill'));
-  var projectCards = Array.prototype.slice.call(document.querySelectorAll('.p-card'));
-
-  filterBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var filter = btn.getAttribute('data-filter');
-      filterBtns.forEach(function (b) {
-        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
-      });
-      projectCards.forEach(function (card) {
-        var cats = (card.getAttribute('data-cat') || '').split(/\s+/);
-        card.hidden = filter !== 'all' && cats.indexOf(filter) === -1;
       });
       measureTargets();
       updateChrome();

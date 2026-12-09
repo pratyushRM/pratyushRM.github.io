@@ -4,8 +4,8 @@
   "description": "M.Tech student in Engineering Analysis and Design at IIT Delhi. Machine learning and computational fluid dynamics.",
   "start_url": ".",
   "display": "browser",
-  "background_color": "#f5f2ea",
-  "theme_color": "#f5f2ea",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
   "icons": [
     {
       "src": "images/icon-512.png",
